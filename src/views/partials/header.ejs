@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title><%= title %> | JARVIS Student Success Hub</title>
+
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a class="brand" href="/">JARVIS</a>
+
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/courses">Courses</a>
+        <% if (currentUser) { %>
+          <a href="/dashboard">Command Center</a>
+          <a href="/budget">My Budget</a>
+          <a href="/plan">My Plan</a>
+          <a href="/learn">Learn</a>
+          <form class="nav-form" action="/logout" method="POST"><button type="submit">Log Out</button></form>
+        <% } else { %>
+          <a href="/login">Log In</a>
+          <a href="/register">Register</a>
+        <% } %>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-main">

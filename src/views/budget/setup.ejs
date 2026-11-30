@@ -1,0 +1,13 @@
+<%- include("../partials/header", { title }) %>
+<section class="page-section narrow-section">
+  <p class="eyebrow">RESOURCE SCAN</p><h1>Build your monthly budget</h1><p class="page-intro">Use estimates if you are not sure yet. You can return and update this mission later.</p>
+  <form class="form-card" action="/budget/setup" method="POST">
+    <div class="form-row"><label>Month<select name="month"><% for (let month = 1; month <= 12; month++) { %><option value="<%= month %>" <%= month === new Date().getMonth() + 1 ? "selected" : "" %>><%= new Date(2000, month - 1).toLocaleString("en-US", { month: "long" }) %></option><% } %></select></label><label>Year<input type="number" name="year" value="<%= new Date().getFullYear() %>" required></label></div>
+    <h2>Income</h2><label>Monthly income<input type="number" name="income" min="0" step="0.01" value="0" required></label>
+    <h2>Essential expenses</h2><div class="form-row"><label>Housing<input type="number" name="housing" min="0" step="0.01" value="0" required></label><label>Transportation<input type="number" name="transportation" min="0" step="0.01" value="0" required></label></div><label>Phone and internet<input type="number" name="phone" min="0" step="0.01" value="0" required></label>
+    <h2>Flexible spending</h2><div class="form-row"><label>Groceries<input type="number" name="groceries" min="0" step="0.01" value="0" required></label><label>Entertainment<input type="number" name="entertainment" min="0" step="0.01" value="0" required></label></div>
+    <h2>Shield Protocol</h2><label>Emergency savings<input type="number" name="savings" min="0" step="0.01" value="0" required></label>
+    <button class="button button-primary" type="submit">Assemble My Budget</button>
+  </form>
+</section>
+<%- include("../partials/footer") %>

@@ -1,0 +1,18 @@
+<%- include("../partials/header", { title }) %>
+<section class="page-section">
+  <p class="eyebrow">MISSION: FINANCIAL INDEPENDENCE</p><h1>My Budget</h1>
+  <% if (!budget.exists) { %>
+    <div class="empty-state"><h2>Ready for your first Resource Scan?</h2><p>JARVIS will help you map your monthly income, expenses, and savings mission.</p><a class="button button-primary" href="/budget/setup">Start Budget Mission</a></div>
+  <% } else { %>
+    <p class="page-intro">Your latest monthly plan, assembled one decision at a time.</p>
+    <div class="budget-grid">
+      <article class="metric-card"><span>Monthly income</span><strong>$<%= budget.income.toFixed(2) %></strong></article>
+      <article class="metric-card"><span>Planned expenses</span><strong>$<%= budget.expenses.toFixed(2) %></strong></article>
+      <article class="metric-card"><span>Planned savings</span><strong>$<%= budget.savings.toFixed(2) %></strong></article>
+      <article class="metric-card <%= budget.remaining < 0 ? 'metric-alert' : 'metric-good' %>"><span>Money remaining</span><strong>$<%= budget.remaining.toFixed(2) %></strong></article>
+    </div>
+    <div class="budget-panel"><h2>JARVIS Insight</h2><p><%= budget.remaining < 0 ? "Your planned expenses are higher than your income. Review flexible spending before this mission goes live." : "Your budget is balanced. Keep your remaining money visible and give every dollar a mission." %></p></div>
+    <div class="table-card"><div class="section-heading"><h2>Resource breakdown</h2><a class="button button-secondary dark-button" href="/budget/setup">Update Budget</a></div><table><thead><tr><th>Category</th><th>Type</th><th>Planned</th></tr></thead><tbody><% budget.categories.forEach((category) => { %><tr><td><%= category.name %></td><td><%= category.category_type.replace("_", " ") %></td><td>$<%= Number(category.planned_amount).toFixed(2) %></td></tr><% }) %></tbody></table></div>
+  <% } %>
+</section>
+<%- include("../partials/footer") %>
