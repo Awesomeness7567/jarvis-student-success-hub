@@ -17,6 +17,7 @@ test("server enables CSRF protection and production secret enforcement", () => {
   assert.match(server, /csrfProtection/);
   assert.match(server, /SESSION_SECRET must be configured in production/);
   assert.match(server, /req\.session\.regenerate/);
+  assert.match(server, /password_hash = EXCLUDED\.password_hash/);
 });
 
 test("all server-rendered POST forms include a CSRF token", () => {

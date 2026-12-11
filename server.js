@@ -227,7 +227,7 @@ async function initializeDatabase() {
     const adminEmail = cleanText(process.env.ADMIN_EMAIL, 255).toLowerCase();
     if (isValidEmail(adminEmail) && process.env.ADMIN_PASSWORD.length >= 8) {
       const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
-      await pool.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'admin') ON CONFLICT (email) DO UPDATE SET role = 'admin'", [adminEmail, passwordHash]);
+      await pool.query("INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'admin') ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'admin'", [adminEmail, passwordHash]);
     }
   }
 }
