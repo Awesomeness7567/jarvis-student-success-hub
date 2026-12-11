@@ -35,7 +35,7 @@ Use the course-provided shared test password for each test account. Do not publi
 
 ## Database schema
 
-The schema is maintained in [`database/schema.sql`](database/schema.sql). The repository includes [`docs/erd.svg`](docs/erd.svg) as a maintained relationship overview. Before submission, replace it with a fresh pgAdmin ERD export from the production database so it satisfies the course requirement exactly.
+The schema is maintained in [`database/schema.sql`](database/schema.sql). The repository includes [`docs/erd.png`](docs/erd.png), exported from pgAdmin using the connected project database.
 
 ## Local setup
 
@@ -74,6 +74,14 @@ Manual end-to-end checklist:
 7. Create, edit, and archive a lesson; confirm archived lessons no longer appear in the wizard.
 8. Verify `/health` and `/health/db` on the deployed Render service.
 
+### Final manual verification — December 10, 2026
+
+- Hero test account completed all nine budget steps, saved a budget, and submitted it for review.
+- Advisor test account opened the review queue and approved the submitted budget with a review note.
+- Admin test account changed a user role, restored the intended final role, and edited the charity lesson content.
+- Final production account set contains exactly the hero, advisor, and admin test accounts listed above.
+- Automated verification: `node --test` passed all 9 tests.
+
 ## Security practices
 
 - SQL queries use parameterized values.
@@ -87,7 +95,4 @@ Manual end-to-end checklist:
 
 ## Known limitations and submission reminders
 
-- Replace the ERD overview with a pgAdmin-generated ERD before submitting.
-- Confirm that the three test accounts exist in the production database before submitting.
-- Ensure the GitHub repository contains at least 20 substantial commits for the project submission.
-- Run the database migration on the deployed database after adding the `budget_category_id` expense relationship.
+- The ERD export reflects the connected project database at the time of export; regenerate it if the production schema changes.
