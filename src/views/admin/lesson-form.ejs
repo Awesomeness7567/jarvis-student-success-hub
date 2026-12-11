@@ -1,0 +1,17 @@
+<%- include("../partials/header", { title }) %>
+<section class="page-section narrow-section">
+  <p class="eyebrow">CONTENT CONTROL</p>
+  <h1>Add a mission briefing</h1>
+  <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+  <form class="form-card lesson-edit-form" action="/admin/lessons" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Lesson key<input name="lessonKey" maxlength="50" pattern="[a-z0-9-]+" required></label>
+    <label>Concept<input name="concept" maxlength="150" required></label>
+    <label>Briefing<textarea name="briefing" maxlength="1000" required></textarea></label>
+    <label>Lesson<textarea name="lesson" maxlength="2000" required></textarea></label>
+    <label>Hero protocol<input name="heroProtocol" maxlength="150" required></label>
+    <label>Mission takeaway<input name="takeaway" maxlength="300" required></label>
+    <button class="button button-primary" type="submit">Create lesson</button>
+  </form>
+</section>
+<%- include("../partials/footer") %>
