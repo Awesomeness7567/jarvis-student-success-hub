@@ -1,3 +1,25 @@
 <%- include("partials/header", { title }) %>
-<section class="wizard-shell archives-shell"><div class="wizard-top"><div><p class="eyebrow">TACTICAL ARCHIVES &amp; SIMULATIONS</p><h1>Mission Briefings</h1></div></div><div class="wizard-grid"><main class="console-panel"><p class="panel-kicker">MISSION BRIEFINGS</p><div class="briefing-list"><div class="briefing-row complete">✓ <span>01. Fixed vs. Flexible</span></div><div class="briefing-row complete">✓ <span>02. Shield Protocol Basics</span></div><div class="briefing-row active">› <span>03. Credit Card Interest</span></div><div class="briefing-row">□ <span>04. Student Loan Strategy</span></div></div><div class="mini-lesson briefing-viewer"><p class="panel-kicker">LESSON VIEWER</p><h2>Credit card interest</h2><p>Credit can be useful in an emergency, but interest means the original purchase can cost more over time. Before using a card, check whether the payment fits inside your budget plan.</p><h3>Key takeaway</h3><p>Interest is the cost of borrowing. A lower balance and on-time payments help keep that cost under control.</p></div></main><aside class="comms-panel"><p class="panel-kicker">ACTIVE SCENARIO CHALLENGE</p><h2>Alert: unexpected expense</h2><p class="jarvis-quote">Your car needs a $300 repair. How do you reallocate power?</p><label class="scenario-option"><input type="radio" name="scenario"> Drain Shield Protocol ($300)</label><label class="scenario-option"><input type="radio" name="scenario"> Cut flex spending + $100 from Shield Protocol</label><label class="scenario-option"><input type="radio" name="scenario"> Put it on a 24% APR card</label><button class="button button-primary" type="button">Run JARVIS Simulation</button></aside></div></section>
+<section class="wizard-shell archives-shell">
+  <div class="wizard-top"><div><p class="eyebrow">TACTICAL ARCHIVES &amp; SIMULATIONS</p><h1>Mission Briefings</h1></div></div>
+  <div class="wizard-grid">
+    <main class="console-panel">
+      <p class="panel-kicker">MISSION BRIEFINGS</p>
+      <div class="briefing-list">
+        <% lessons.forEach((lesson, index) => { %>
+          <div class="briefing-row <%= index === 0 ? 'active' : 'complete' %>"><%= String(index + 1).padStart(2, "0") %> <span><%= lesson.concept %></span></div>
+        <% }) %>
+      </div>
+      <% if (lessons.length) { %>
+        <div class="mini-lesson briefing-viewer">
+          <p class="panel-kicker">LESSON VIEWER</p>
+          <h2><%= lessons[0].concept %></h2>
+          <p><%= lessons[0].lesson %></p>
+          <h3>Key takeaway</h3>
+          <p><%= lessons[0].takeaway %></p>
+        </div>
+      <% } %>
+    </main>
+    <aside class="comms-panel"><p class="panel-kicker">ACTIVE SCENARIO CHALLENGE</p><h2>Alert: unexpected expense</h2><p class="jarvis-quote">Your car needs a $300 repair. How do you reallocate power?</p><label class="scenario-option"><input type="radio" name="scenario"> Drain Shield Protocol ($300)</label><label class="scenario-option"><input type="radio" name="scenario"> Cut flex spending + $100 from Shield Protocol</label><label class="scenario-option"><input type="radio" name="scenario"> Put it on a 24% APR card</label><button class="button button-primary" type="button">Run JARVIS Simulation</button></aside>
+  </div>
+</section>
 <%- include("partials/footer") %>

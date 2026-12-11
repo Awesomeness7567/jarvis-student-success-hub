@@ -7,6 +7,11 @@ import { fileURLToPath } from "node:url";
 import bcrypt from "bcrypt";
 import session from "express-session";
 import homeRoutes from "./routes/index.js";
+import { csrfProtection } from "./src/middleware/csrf.js";
+import { requireAuth, requireRole } from "./src/middleware/auth.js";
+import { BUDGET_STATUS_OPTIONS, ROLE_OPTIONS, cleanText, isValidDate, isValidEmail, parseMoney, parsePositiveInteger } from "./src/lib/validation.js";
+import { createLessonController } from "./src/controllers/lessonController.js";
+import { createAdminController } from "./src/controllers/adminController.js";
 
 // Constants
 const __filename = fileURLToPath(import.meta.url);
@@ -27,12 +32,16 @@ app.set("views", path.join(__dirname, "src", "views"));
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
 class PgSessionStore extends session.Store {
   async get(sid, callback) { try { const result = await pool.query("SELECT sess FROM user_sessions WHERE sid = $1 AND expire > NOW()", [sid]); callback(null, result.rows[0]?.sess || null); } catch (error) { callback(error); } }
   async set(sid, sess, callback) { try { const expire = new Date(Date.now() + (sess.cookie?.maxAge || 28_800_000)); await pool.query("INSERT INTO user_sessions (sid, sess, expire) VALUES ($1, $2, $3) ON CONFLICT (sid) DO UPDATE SET sess = EXCLUDED.sess, expire = EXCLUDED.expire", [sid, sess, expire]); callback?.(null); } catch (error) { callback?.(error); } }
   async destroy(sid, callback) { try { await pool.query("DELETE FROM user_sessions WHERE sid = $1", [sid]); callback?.(null); } catch (error) { callback?.(error); } }
   async touch(sid, sess, callback) { return this.set(sid, sess, callback); }
+}
+
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be configured in production.");
 }
 
 app.use(session({
@@ -43,30 +52,27 @@ app.use(session({
   cookie: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 1000 * 60 * 60 * 8 },
 }));
 
+app.use(csrfProtection);
+
 app.use((req, res, next) => {
   res.locals.currentUser = req.session.user || null;
   next();
 });
 
-const requireAuth = (req, res, next) => {
-  if (!req.session.user) return res.redirect("/login");
-  next();
-};
-
 const money = (value) => Number(value || 0);
-const cleanText = (value, max = 160) => String(value || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
-const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim().toLowerCase());
-const parseMoney = (value, { required = false, allowZero = true } = {}) => {
-  if (value === "" || value === undefined || value === null) return required ? null : 0;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < 0 || (!allowZero && parsed === 0) || parsed > 99999999) return null;
-  return Math.round(parsed * 100) / 100;
-};
-const requireRole = (...roles) => (req, res, next) => {
-  if (!req.session.user) return res.redirect("/login");
-  if (!roles.includes(req.session.user.role)) return res.status(403).render("error", { title: "Access denied", message: "You do not have permission to access this mission." });
-  next();
-};
+
+const regenerateSession = (req) => new Promise((resolve, reject) => {
+  const csrfToken = req.session.csrfToken;
+  req.session.regenerate((error) => {
+    if (error) return reject(error);
+    req.session.csrfToken = csrfToken;
+    resolve();
+  });
+});
+
+const numericId = (value) => parsePositiveInteger(value);
+const lessonController = createLessonController({ pool });
+const adminController = createAdminController({ pool });
 
 const WIZARD_PAGES = [
   { number: 1, key: "earnings", label: "Earnings", kicker: "01 / EARNINGS", title: "Map your incoming funds.", intro: "Start with the money you can reliably use this month.", lesson: "Use take-home amounts when you can. Financial aid and savings transfers count as available resources for this plan.", fields: [
@@ -229,6 +235,7 @@ app.post("/register", async (req, res, next) => {
       "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
       [email, passwordHash]
     );
+    await regenerateSession(req);
     req.session.user = { ...result.rows[0], role: "hero" };
     res.redirect("/dashboard");
   } catch (error) {
@@ -244,9 +251,11 @@ app.post("/login", async (req, res, next) => {
     const email = cleanText(req.body.email, 255).toLowerCase();
     const result = await pool.query("SELECT id, email, password_hash, role FROM users WHERE email = $1", [email]);
     const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(req.body.password || "", user.password_hash))) {
+    const password = String(req.body.password || "");
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return res.render("login", { title: "Log In", error: "Email or password was not recognized." });
     }
+    await regenerateSession(req);
     req.session.user = { id: user.id, email: user.email, role: user.role };
     res.redirect("/dashboard");
   } catch (error) { next(error); }
@@ -396,7 +405,7 @@ app.post("/budget/expenses", requireAuth, async (req, res, next) => {
     const description = cleanText(req.body.description, 160);
     const categoryName = cleanText(req.body.categoryName, 100);
     const amount = parseMoney(req.body.amount, { required: true, allowZero: false });
-    const spentAt = /^\d{4}-\d{2}-\d{2}$/.test(req.body.spentAt || "") ? req.body.spentAt : null;
+    const spentAt = isValidDate(req.body.spentAt) ? req.body.spentAt : null;
     if (!budgetId || !description || !categoryName || amount === null || !spentAt) return res.status(400).render("error", { title: "Invalid expense", message: "Enter a category, description, valid date, and amount greater than zero." });
     const validCategory = await pool.query("SELECT 1 FROM budget_categories WHERE budget_id = $1 AND name = $2", [budgetId, categoryName]);
     if (!validCategory.rows[0]) return res.status(400).render("error", { title: "Invalid expense category", message: "Choose a category from this budget." });
@@ -406,61 +415,43 @@ app.post("/budget/expenses", requireAuth, async (req, res, next) => {
 });
 
 app.post("/budget/expenses/:id/delete", requireAuth, async (req, res, next) => {
-  try { await pool.query("DELETE FROM expenses WHERE id = $1 AND user_id = $2", [Number(req.params.id), req.session.user.id]); res.redirect("/budget"); } catch (error) { next(error); }
+  try {
+    const expenseId = numericId(req.params.id);
+    if (!expenseId) return res.status(400).render("error", { title: "Invalid expense", message: "That expense identifier is not valid." });
+    await pool.query("DELETE FROM expenses WHERE id = $1 AND user_id = $2", [expenseId, req.session.user.id]);
+    res.redirect("/budget");
+  } catch (error) { next(error); }
 });
 
 app.post("/budget/expenses/:id/edit", requireAuth, async (req, res, next) => {
   try {
     const description = cleanText(req.body.description, 160); const amount = parseMoney(req.body.amount, { required: true, allowZero: false });
     if (!description || amount === null) return res.status(400).render("error", { title: "Invalid expense", message: "Enter a description and amount greater than zero." });
-    await pool.query("UPDATE expenses SET description = $1, amount = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND user_id = $4", [description, amount, Number(req.params.id), req.session.user.id]);
+    const expenseId = numericId(req.params.id);
+    if (!expenseId) return res.status(400).render("error", { title: "Invalid expense", message: "That expense identifier is not valid." });
+    await pool.query("UPDATE expenses SET description = $1, amount = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3 AND user_id = $4", [description, amount, expenseId, req.session.user.id]);
     res.redirect("/budget");
   } catch (error) { next(error); }
 });
 
-app.get("/admin", requireRole("admin", "advisor"), async (req, res, next) => {
+app.get("/admin", requireRole("admin", "advisor"), adminController.index);
+
+app.get("/admin/lessons/new", requireRole("admin"), lessonController.newForm);
+app.post("/admin/lessons", requireRole("admin"), lessonController.create);
+
+app.post("/admin/users/:id/role", requireRole("admin"), adminController.updateRole);
+
+app.post("/admin/lessons/:key", requireRole("admin"), lessonController.update);
+app.post("/admin/lessons/:key/delete", requireRole("admin"), lessonController.archive);
+
+app.post("/admin/budgets/:id/status", requireRole("admin", "advisor"), adminController.updateStatus);
+
+app.get("/learn", async (req, res, next) => {
   try {
-    const [users, budgets, lessons, recent] = await Promise.all([
-      pool.query("SELECT id, email, role, created_at FROM users ORDER BY created_at DESC"),
-      pool.query("SELECT b.id, b.budget_month, b.status, b.updated_at, u.email FROM budgets b JOIN users u ON u.id = b.user_id ORDER BY b.updated_at DESC LIMIT 25"),
-      pool.query("SELECT * FROM lessons ORDER BY lesson_key"),
-      pool.query("SELECT e.*, u.email FROM expenses e JOIN users u ON u.id = e.user_id ORDER BY e.created_at DESC LIMIT 25"),
-    ]);
-    res.render("admin/index", { title: "Admin Command Center", users: users.rows, budgets: budgets.rows, lessons: lessons.rows, recentExpenses: recent.rows, canManage: req.session.user.role === "admin", statusOptions: ["draft", "submitted", "in_review", "approved", "needs_revision", "archived"] });
+    const result = await pool.query("SELECT lesson_key, concept, briefing, lesson, takeaway FROM lessons WHERE is_active = TRUE ORDER BY lesson_key");
+    res.render("learn", { title: "Mission Briefings", lessons: result.rows });
   } catch (error) { next(error); }
 });
-
-app.post("/admin/users/:id/role", requireRole("admin"), async (req, res, next) => {
-  try {
-    const role = ["hero", "advisor", "admin"].includes(req.body.role) ? req.body.role : null;
-    if (!role) return res.status(400).render("error", { title: "Invalid role", message: "Choose a valid user role." });
-    await pool.query("UPDATE users SET role = $1 WHERE id = $2", [role, Number(req.params.id)]);
-    res.redirect("/admin");
-  } catch (error) { next(error); }
-});
-
-app.post("/admin/lessons/:key", requireRole("admin"), async (req, res, next) => {
-  try {
-    const values = [cleanText(req.body.concept, 150), cleanText(req.body.briefing, 1000), cleanText(req.body.lesson, 2000), cleanText(req.body.heroProtocol, 150), cleanText(req.body.takeaway, 300), req.params.key];
-    if (values.slice(0, 5).some((value) => !value)) return res.status(400).render("error", { title: "Invalid lesson", message: "All lesson fields are required." });
-    await pool.query("UPDATE lessons SET concept = $1, briefing = $2, lesson = $3, hero_protocol = $4, takeaway = $5, updated_at = CURRENT_TIMESTAMP WHERE lesson_key = $6", values);
-    res.redirect("/admin");
-  } catch (error) { next(error); }
-});
-
-app.post("/admin/budgets/:id/status", requireRole("admin", "advisor"), async (req, res, next) => {
-  try {
-    const statusOptions = ["draft", "submitted", "in_review", "approved", "needs_revision", "archived"];
-    const status = statusOptions.includes(req.body.status) ? req.body.status : null;
-    const note = cleanText(req.body.note, 300);
-    if (!status) return res.status(400).render("error", { title: "Invalid budget status", message: "Choose a valid workflow status." });
-    await pool.query("UPDATE budgets SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2", [status, Number(req.params.id)]);
-    await pool.query("INSERT INTO budget_status_history (budget_id, changed_by, status, note) VALUES ($1, $2, $3, $4)", [Number(req.params.id), req.session.user.id, status, note || null]);
-    res.redirect("/admin");
-  } catch (error) { next(error); }
-});
-
-app.get("/learn", (req, res) => res.render("learn", { title: "Mission Briefings" }));
 
 app.get("/health", (req, res) => {
   res.json({ ok: true, service: "jarvis-student-success-hub" });
@@ -468,15 +459,8 @@ app.get("/health", (req, res) => {
 
 app.get("/health/db", async (req, res, next) => {
   try {
-    const result = await pool.query(
-      "SELECT current_database(), NOW() AS current_time"
-    );
-
-    res.json({
-      connected: true,
-      database: result.rows[0].current_database,
-      time: result.rows[0].current_time,
-    });
+    await pool.query("SELECT 1");
+    res.json({ connected: true });
   } catch (error) {
     next(error);
   }
@@ -485,9 +469,10 @@ app.get("/health/db", async (req, res, next) => {
 // Error handler
 app.use((error, req, res, next) => {
   console.error(error);
-
-  res.status(500).json({
-    error: "Database connection failed.",
+  if (res.headersSent) return next(error);
+  res.status(500).render("error", {
+    title: "Mission error",
+    message: "JARVIS could not complete that request. Please try again.",
   });
 });
 
