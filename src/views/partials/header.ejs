@@ -11,20 +11,20 @@
 <body>
   <header class="site-header">
     <nav class="navbar">
-      <a class="brand" href="/">JARVIS</a>
+      <a class="brand" href="/"><span class="brand-symbol" aria-label="Mission emblem"><span class="brand-a">A</span></span><span class="brand-title">MISSION: FINANCIAL INDEPENDENCE</span></a>
 
       <div class="nav-links">
-        <a href="/">Home</a>
-        <a href="/courses">Courses</a>
+        <span class="system-status">SYSTEM ONLINE</span>
+        <a href="/">Mission Briefing</a>
         <% if (currentUser) { %>
           <a href="/dashboard">Command Center</a>
-          <a href="/budget">My Budget</a>
-          <a href="/plan">My Plan</a>
-          <a href="/learn">Learn</a>
+          <a href="/budget">Budget Intel</a>
+          <a href="/learn">Briefings</a>
+          <% if (currentUser.role === "admin" || currentUser.role === "advisor") { %><a href="/admin">Admin</a><% } %>
           <form class="nav-form" action="/logout" method="POST"><button type="submit">Log Out</button></form>
         <% } else { %>
-          <a href="/login">Log In</a>
-          <a href="/register">Register</a>
+          <a class="nav-login" href="/login">[ Log In ]</a>
+          <a class="nav-start" href="/register">[ Start HUD ]</a>
         <% } %>
       </div>
     </nav>

@@ -23,12 +23,6 @@ importers:
       express-session:
         specifier: ^1.19.0
         version: 1.19.0(supports-color@5.5.0)
-      express-validator:
-        specifier: ^7.3.2
-        version: 7.3.2
-      method-override:
-        specifier: ^3.0.0
-        version: 3.0.0(supports-color@5.5.0)
       pg:
         specifier: ^8.23.1
         version: 8.23.1

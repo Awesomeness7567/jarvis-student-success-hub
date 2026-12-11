@@ -1,13 +1,37 @@
 <%- include("../partials/header", { title }) %>
-<section class="page-section narrow-section">
-  <p class="eyebrow">RESOURCE SCAN</p><h1>Build your monthly budget</h1><p class="page-intro">Use estimates if you are not sure yet. You can return and update this mission later.</p>
-  <form class="form-card" action="/budget/setup" method="POST">
-    <div class="form-row"><label>Month<select name="month"><% for (let month = 1; month <= 12; month++) { %><option value="<%= month %>" <%= month === new Date().getMonth() + 1 ? "selected" : "" %>><%= new Date(2000, month - 1).toLocaleString("en-US", { month: "long" }) %></option><% } %></select></label><label>Year<input type="number" name="year" value="<%= new Date().getFullYear() %>" required></label></div>
-    <h2>Income</h2><label>Monthly income<input type="number" name="income" min="0" step="0.01" value="0" required></label>
-    <h2>Essential expenses</h2><div class="form-row"><label>Housing<input type="number" name="housing" min="0" step="0.01" value="0" required></label><label>Transportation<input type="number" name="transportation" min="0" step="0.01" value="0" required></label></div><label>Phone and internet<input type="number" name="phone" min="0" step="0.01" value="0" required></label>
-    <h2>Flexible spending</h2><div class="form-row"><label>Groceries<input type="number" name="groceries" min="0" step="0.01" value="0" required></label><label>Entertainment<input type="number" name="entertainment" min="0" step="0.01" value="0" required></label></div>
-    <h2>Shield Protocol</h2><label>Emergency savings<input type="number" name="savings" min="0" step="0.01" value="0" required></label>
-    <button class="button button-primary" type="submit">Assemble My Budget</button>
-  </form>
+<section class="wizard-shell">
+  <div class="wizard-top">
+    <div><p class="eyebrow">JARVIS BUDGET BUILDER</p><h1>Build your monthly plan</h1><p class="page-intro">Nine quick pages. One clear picture of where your money is going.</p></div>
+    <div class="step-tracker"><span class="tracker-count"><%= String(step).padStart(2, "0") %> / 09</span><span class="tracker-label"><%= page.label.toUpperCase() %></span></div>
+  </div>
+  <div class="wizard-progress"><span style="width: <%= (step / pages.length) * 100 %>%"></span></div>
+  <div class="wizard-grid">
+    <main class="console-panel">
+      <p class="panel-kicker">STEP <%= page.kicker %></p>
+      <h2><%= page.title %></h2>
+      <p class="panel-intro"><%= page.intro %></p>
+      <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+      <form action="/budget/setup" method="POST" class="wizard-form">
+        <input type="hidden" name="step" value="<%= step %>">
+        <div class="budget-input-grid">
+          <% page.fields.forEach(([key, label]) => { %>
+            <label><%= label %><span class="money-input"><span>$</span><input type="number" name="<%= key %>" min="0" step="0.01" value="<%= draft[key] ?? 0 %>" required></span></label>
+          <% }) %>
+        </div>
+        <% if (page.extras) { %>
+          <div class="budget-input-grid budget-extras">
+            <% page.extras.forEach(([key, label, type]) => { %>
+              <label><%= label %><input type="<%= type %>" name="<%= key %>" min="0" step="0.01" value="<%= draft[key] ?? '' %>"></label>
+            <% }) %>
+          </div>
+        <% } %>
+        <% if (step === 1) { %>
+          <div class="budget-input-grid budget-extras"><label>Budget month<select name="month"><% for (let month = 1; month <= 12; month++) { %><option value="<%= month %>" <%= Number(draft.month || new Date().getMonth() + 1) === month ? "selected" : "" %>><%= new Date(2000, month - 1).toLocaleString("en-US", { month: "long" }) %></option><% } %></select></label><label>Year<input type="number" name="year" value="<%= draft.year || new Date().getFullYear() %>" required></label></div>
+        <% } %>
+        <div class="console-footer"><span><%= step === pages.length ? "READY TO GENERATE YOUR SUMMARY" : "PAGE " + step + " OF " + pages.length %></span><button class="button button-primary" type="submit"><%= step === pages.length ? "GENERATE MY BUDGET ›" : "NEXT: " + pages[step].label.toUpperCase() + " ›" %></button></div>
+      </form>
+    </main>
+    <aside class="comms-panel"><div class="jarvis-avatar"><span></span></div><p class="panel-kicker">JARVIS TACTICAL COMMS</p><p class="jarvis-quote">“<%= page.briefing %>”</p><div class="hero-analogy"><span class="card-kicker">HERO PROTOCOL</span><strong><%= page.hero %></strong></div><details class="lesson-drawer" open><summary><span><%= page.concept %></span><b>JARVIS INSIGHT</b></summary><div class="lesson-copy"><p><%= page.lesson %></p><p class="lesson-takeaway"><strong>Mission takeaway:</strong> <%= page.takeaway %></p></div></details><div class="mini-lesson"><p class="panel-kicker">YOUR ROUTE</p><div class="wizard-route"><% pages.forEach((item) => { %><span class="<%= item.number < step ? 'complete' : item.number === step ? 'current' : '' %>"><b><%= String(item.number).padStart(2, "0") %></b><%= item.label %></span><% }) %></div></div></aside>
+  </div>
 </section>
 <%- include("../partials/footer") %>

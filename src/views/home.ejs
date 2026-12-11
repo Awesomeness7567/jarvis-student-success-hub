@@ -1,44 +1,55 @@
-<%- include("partials/header", { title }) %>
-
-<section class="hero-section">
-  <div class="hero-content">
-    <p class="eyebrow">AVENGERS CAMPUS ACADEMY</p>
-
-    <h1>Plan your path. Assemble your future.</h1>
-
-    <p>JARVIS Student Success Hub helps heroes plan their classes, build a budget, and make confident progress toward life after campus.</p>
-
-    <div class="hero-actions">
-      <a class="button button-primary" href="/register">
-        Create Your Hero Profile
-      </a>
-
-      <a class="button button-secondary" href="/courses">
-        Explore Courses
-      </a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="hud-body">
+  <header class="hud-header">
+    <div class="hud-brand">
+      <div class="avengers-emblem">A</div>
+      <span class="mission-title">MISSION: FINANCIAL INDEPENDENCE</span>
     </div>
-  </div>
-</section>
+    <nav class="hud-nav">
+      <% if (user) { %>
+        <span class="hud-status">AGENT: <%= user.email.toUpperCase() %></span>
+        <a href="/dashboard" class="btn-hud-primary">Command Center</a>
+      <% } else { %>
+        <a href="/login" class="btn-hud-outline">Log In</a>
+        <a href="/register" class="btn-hud-primary">Start HUD</a>
+      <% } %>
+    </nav>
+  </header>
 
-<section class="feature-section">
-  <h2>Assemble your student success plan</h2>
+  <main class="hud-main">
+    <section class="hero-console">
+      <div class="reactor-container" aria-hidden="true">
+        <div class="reactor-ring outer-ring"></div>
+        <div class="reactor-ring middle-ring"></div>
+        <div class="reactor-ring inner-ring"></div>
+        <div class="reactor-core"></div>
+      </div>
 
-  <div class="feature-grid">
-    <article class="feature-card">
-      <h3>Build Your Budget</h3>
-      <p>Walk through income, expenses, and savings with a simple monthly mission.</p>
-    </article>
+      <div class="hero-copy">
+        <p class="jarvis-tag">// J.A.R.V.I.S. FINANCIAL INTERFACE ONLINE</p>
+        <h1>Welcome, Recruit.<br>Ready to take command of your finances?</h1>
+        <p class="hero-subtext">A tactical, step-by-step budgeting system designed to turn student income into financial independence.</p>
+        <div class="hero-actions">
+          <a href="<%= user ? '/budget/setup?step=1' : '/register' %>" class="btn-hud-glow">&gt; INITIALIZE MISSION <small>(Start Setup Wizard)</small></a>
+        </div>
+      </div>
+    </section>
 
-    <article class="feature-card">
-      <h3>Plan Your Path</h3>
-      <p>Choose courses and organize your academic path around your real priorities.</p>
-    </article>
-
-    <article class="feature-card">
-      <h3>Learn the Intel</h3>
-      <p>Complete short briefings on budgeting, saving, and student life skills.</p>
-    </article>
-  </div>
-</section>
-
-<%- include("partials/footer") %>
+    <section class="modules-grid" aria-label="Mission modules">
+      <% modules.forEach((mod) => { %>
+        <a href="<%= mod.route %>" class="module-card">
+          <span class="module-id">[ MODULE <%= mod.id %>: <%= mod.code %> ]</span>
+          <p class="module-desc"><%= mod.description %></p>
+        </a>
+      <% }) %>
+    </section>
+  </main>
+</body>
+</html>
