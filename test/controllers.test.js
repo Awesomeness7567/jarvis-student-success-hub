@@ -39,3 +39,10 @@ test("admin controller rejects invalid role and budget ids", async () => {
   await controller.updateStatus({ body: { status: "not-a-status" }, params: { id: "bad" } }, statusResponse, assert.fail);
   assert.equal(statusResponse.statusCode, 400);
 });
+
+test("admin controller refuses to delete the current account", async () => {
+  const controller = createAdminController({ pool: { query: async () => { throw new Error("should not query"); } } });
+  const res = response();
+  await controller.deleteUser({ params: { id: "7" }, session: { user: { id: 7 } } }, res, assert.fail);
+  assert.equal(res.statusCode, 400);
+});

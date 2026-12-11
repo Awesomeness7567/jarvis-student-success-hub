@@ -35,5 +35,16 @@ export function createAdminController({ pool }) {
         res.redirect("/admin");
       } catch (error) { next(error); }
     },
+
+    deleteUser: async (req, res, next) => {
+      try {
+        const userId = parsePositiveInteger(req.params.id);
+        if (!userId || userId === req.session.user.id) {
+          return res.status(400).render("error", { title: "Invalid account deletion", message: "You cannot delete the current admin account." });
+        }
+        await pool.query("DELETE FROM users WHERE id = $1", [userId]);
+        res.redirect("/admin");
+      } catch (error) { next(error); }
+    },
   };
 }

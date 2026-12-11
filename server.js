@@ -418,6 +418,7 @@ app.get("/admin/lessons/new", requireRole("admin"), lessonController.newForm);
 app.post("/admin/lessons", requireRole("admin"), lessonController.create);
 
 app.post("/admin/users/:id/role", requireRole("admin"), adminController.updateRole);
+app.post("/admin/users/:id/delete", requireRole("admin"), adminController.deleteUser);
 
 app.post("/admin/lessons/:key", requireRole("admin"), lessonController.update);
 app.post("/admin/lessons/:key/delete", requireRole("admin"), lessonController.archive);
