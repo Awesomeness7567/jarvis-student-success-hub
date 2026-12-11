@@ -1,0 +1,314 @@
+/* Budget wizard, dashboard HUD, and lesson archive */
+/* HUD wizard and command center */
+.wizard-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+}
+.wizard-top, .hud-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.wizard-top h1, .hud-heading h1 {
+  margin: .25rem 0 0;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+}
+.step-tracker {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: .72rem;
+  letter-spacing: .08em;
+}
+.step-tracker .active {
+  color: var(--blue);
+}
+.step-tracker i {
+  color: var(--gold);
+  font-size: 1.3rem;
+}
+.wizard-grid {
+  display: grid;
+  grid-template-columns: 1.45fr .85fr;
+  gap: 1.25rem;
+}
+.console-panel, .comms-panel, .hud-panel {
+  background: rgba(16,31,49,.9);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 28px rgba(0,0,0,.22);
+}
+.console-panel {
+  padding: 2rem;
+}
+.comms-panel {
+  padding: 2rem;
+  border-color: rgba(245,185,66,.35);
+}
+.panel-kicker {
+  margin: 0 0 .75rem;
+  color: var(--blue);
+  font-size: .75rem;
+  font-weight: bold;
+  letter-spacing: .14em;
+}
+.console-panel h2, .comms-panel h2, .hud-panel h2 {
+  color: var(--text);
+  margin-top: 0;
+}
+.panel-intro, .jarvis-quote, .comms-panel p:not(.panel-kicker), .hud-panel p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.wizard-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.wizard-form label {
+  display: grid;
+  gap: .4rem;
+  color: var(--text);
+  font-weight: bold;
+}
+.wizard-form input, .wizard-form select {
+  width: 100%;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  background: #081522;
+  color: var(--text);
+  border-radius: .2rem;
+  font: inherit;
+}
+.console-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .8rem;
+  letter-spacing: .05em;
+}
+.console-footer strong {
+  color: var(--gold);
+  font-size: 1.1rem;
+}
+.jarvis-avatar {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 2rem;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 18px rgba(45,226,230,.55);
+}
+.jarvis-avatar span {
+  width: 22px;
+  height: 22px;
+  background: var(--blue);
+  border-radius: 50%;
+  box-shadow: 0 0 22px 8px var(--blue);
+}
+.mini-lesson, .recommendation-banner, .goal-preview {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(245,185,66,.4);
+  background: rgba(245,185,66,.06);
+}
+.mini-lesson h3 {
+  color: var(--gold);
+  font-size: .95rem;
+}
+.recommendation-banner {
+  color: var(--muted);
+}
+.recommendation-banner strong {
+  color: var(--gold);
+}
+.goal-preview span {
+  display: block;
+  color: var(--muted);
+  font-size: .75rem;
+  letter-spacing: .1em;
+}
+.goal-preview strong {
+  display: block;
+  margin-top: .5rem;
+  color: var(--gold);
+  font-size: 2rem;
+}
+.command-center .status-readout {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  background: rgba(45,226,230,.06);
+}
+.status-readout p {
+  margin: 0;
+  color: var(--text);
+}
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 12px var(--blue);
+}
+.hud-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 1.25rem;
+}
+.hud-panel {
+  padding: 1.5rem;
+}
+.allocation-bar, .progress-track {
+  display: flex;
+  height: 14px;
+  margin: 1.5rem 0 .8rem;
+  overflow: hidden;
+  background: #07111f;
+  border: 1px solid var(--line);
+}
+.allocation-fixed {
+  background: var(--blue);
+}
+.allocation-flex {
+  background: var(--gold);
+}
+.allocation-save {
+  background: #7c5cff;
+}
+.allocation-legend {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.allocation-legend strong {
+  color: var(--text);
+}
+.big-readout {
+  color: var(--gold) !important;
+  font-size: 2.4rem;
+  margin: 2rem 0 0;
+}
+.muted-label {
+  color: var(--muted) !important;
+  font-size: .72rem;
+  letter-spacing: .1em;
+}
+.progress-track span {
+  display: block;
+  background: var(--gold);
+}
+.goal-name {
+  color: var(--text) !important;
+  font-size: 1.1rem;
+}
+.intel-panel {
+  margin-top: 1.25rem;
+}
+@media (max-width: 800px) {
+  .wizard-top, .hud-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .wizard-grid, .hud-grid {
+    grid-template-columns: 1fr;
+  }
+  .step-tracker {
+    flex-wrap: wrap;
+  }
+  .console-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.briefing-list {
+  display: grid;
+  gap: .7rem;
+}
+.briefing-row {
+  padding: .9rem 1rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.briefing-row.complete {
+  color: var(--blue);
+}
+.briefing-row.active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.briefing-row span {
+  margin-left: .6rem;
+}
+.briefing-viewer {
+  margin-top: 2rem;
+}
+.briefing-viewer h2, .briefing-viewer h3 {
+  color: var(--text);
+}
+.scenario-option {
+  display: block;
+  margin: 1rem 0;
+  padding: .8rem;
+  color: var(--text);
+  border: 1px solid var(--line);
+  line-height: 1.4;
+}
+.scenario-option input {
+  accent-color: var(--blue);
+  margin-right: .5rem;
+}
+.comms-panel .button {
+  margin-top: 1rem;
+}
+@media (max-width: 800px) {
+  .mission-console {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .mission-copy h1 {
+    font-size: 2.4rem;
+  }
+  .mission-copy .eyebrow {
+    font-size: .72rem;
+  }
+  .mission-subtitle {
+    font-size: 1.1rem !important;
+  }
+  .mission-visual {
+    min-height: 250px;
+  }
+  .mission-visual .reactor-mark {
+    width: 180px;
+    height: 180px;
+  }
+  .initialize-button {
+    grid-column: auto;
+  }
+  .system-status {
+    display: none;
+  }
+  .brand-title {
+    font-size: .76rem;
+  }
+  .brand-symbol {
+    width: 38px;
+    height: 38px;
+    font-size: 1.5rem;
+  }
+}

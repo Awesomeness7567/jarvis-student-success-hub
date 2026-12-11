@@ -17,6 +17,19 @@ JARVIS is a server-side rendered budgeting and financial-literacy application fo
 - Session-based authentication with a PostgreSQL-backed session store
 - Render deployment with production health checks
 
+## Application architecture
+
+The application uses a feature-oriented MVC structure:
+
+- `src/models/` contains PostgreSQL access and data calculations for users, budgets, lessons, and health checks.
+- `src/controllers/` contains request handling and response rendering.
+- `routes/` contains URL declarations and applies authentication and validation middleware.
+- `src/middleware/` contains authentication, CSRF, rate limiting, request validation, async error forwarding, and centralized error handling.
+- `src/views/` contains the EJS server-rendered pages and reusable partials.
+- `database/` contains the connection pool, schema, session store, and startup initialization.
+
+`server.js` is intentionally limited to application bootstrap, middleware registration, dependency wiring, and route mounting.
+
 ## User roles
 
 - `hero`: register, create and edit a personal budget, log/edit/delete personal expenses, set a savings goal, submit a budget, and view workflow history.

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const server = fs.readFileSync(new URL("../server.js", import.meta.url), "utf8");
+const databaseInitialization = fs.readFileSync(new URL("../database/initialize.js", import.meta.url), "utf8");
+const applicationSource = `${server}\n${databaseInitialization}`;
 const views = [
   "src/views/partials/header.ejs",
   "src/views/register.ejs",
@@ -14,10 +16,10 @@ const views = [
 ];
 
 test("server enables CSRF protection and production secret enforcement", () => {
-  assert.match(server, /csrfProtection/);
-  assert.match(server, /SESSION_SECRET must be configured in production/);
-  assert.match(server, /req\.session\.regenerate/);
-  assert.match(server, /password_hash = EXCLUDED\.password_hash/);
+  assert.match(applicationSource, /csrfProtection/);
+  assert.match(applicationSource, /SESSION_SECRET must be configured in production/);
+  assert.match(applicationSource, /req\.session\.regenerate/);
+  assert.match(applicationSource, /password_hash = EXCLUDED\.password_hash/);
 });
 
 test("all server-rendered POST forms include a CSRF token", () => {

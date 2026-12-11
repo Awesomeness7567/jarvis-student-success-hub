@@ -1,4 +1,4 @@
-<%- include("partials/header", { title }) %>
+<%- include("partials/header", { title, pageStyles: ["pages/hud.css"] }) %>
 <section class="page-section command-center">
   <div class="hud-heading"><div><p class="eyebrow">JARVIS STATUS ANALYSIS</p><h1>Command Center</h1></div><a class="button button-primary" href="/budget/setup">[ + ] <%= budget.exists ? "REGENERATE PLAN" : "INITIALIZE BUDGET" %></a></div>
   <div class="status-readout"><span class="pulse-dot"></span><p><%= budget.exists ? `Your essential expenses use ${budget.essentialPercent}% of monthly resources. You have $${budget.remaining.toFixed(2)} remaining after your estimated allocation.` : "No budget has been initialized. Start the setup protocol and JARVIS will analyze your monthly resources." %></p></div>

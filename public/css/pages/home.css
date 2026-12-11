@@ -1,0 +1,259 @@
+/* Landing page HUD */
+/* Landing HUD */
+body.hud-body {
+  background-color: #0b111a;
+  background-image: radial-gradient(circle at 50% 35%, rgba(0,229,255,.08), transparent 60%), linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  color: #e6f1ff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2.5rem;
+  background: rgba(11,17,26,.95);
+  border-bottom: 1px solid rgba(0,229,255,.25);
+}
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.avengers-emblem {
+  width: 42px;
+  height: 42px;
+  border: 2px solid #00e5ff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: #00e5ff;
+  box-shadow: 0 0 10px rgba(0,229,255,.25);
+}
+.mission-title {
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  font-size: clamp(.85rem, 2vw, 1.1rem);
+}
+.hud-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hud-status {
+  color: #8fa3bf;
+  font-family: monospace;
+  font-size: .72rem;
+}
+.btn-hud-outline, .btn-hud-primary, .btn-hud-glow {
+  text-decoration: none;
+  padding: .55rem 1.2rem;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  transition: all .2s ease;
+}
+.btn-hud-outline {
+  border: 1px solid rgba(0,229,255,.25);
+  color: #e6f1ff;
+}
+.btn-hud-outline:hover {
+  border-color: #00e5ff;
+  background: rgba(0,229,255,.1);
+}
+.btn-hud-primary {
+  background: rgba(0,229,255,.15);
+  border: 1px solid #00e5ff;
+  color: #00e5ff;
+}
+.hud-main {
+  flex: 1;
+  max-width: 1150px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3.5rem;
+}
+.hero-console {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5rem;
+  flex-wrap: wrap;
+}
+.reactor-container {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: grid;
+  place-items: center;
+}
+.reactor-ring {
+  position: absolute;
+  border-radius: 50%;
+}
+.outer-ring {
+  width: 180px;
+  height: 180px;
+  border: 3px dashed #00e5ff;
+  opacity: .6;
+  animation: spin 18s linear infinite;
+}
+.middle-ring {
+  width: 130px;
+  height: 130px;
+  border: 2px solid #f5b041;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  animation: spin-reverse 10s linear infinite;
+}
+.inner-ring {
+  width: 100px;
+  height: 100px;
+  border: 1px solid rgba(0,229,255,.65);
+  border-left-color: transparent;
+  animation: spin 7s linear infinite;
+}
+.reactor-core {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #00e5ff 55%, transparent 75%);
+  box-shadow: 0 0 30px #00e5ff;
+  animation: reactor-pulse 2.4s ease-in-out infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes reactor-pulse {
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 48px #00e5ff;
+  }
+}
+.hero-copy {
+  max-width: 560px;
+}
+.jarvis-tag {
+  color: #f5b041;
+  font-family: monospace;
+  font-size: .85rem;
+  letter-spacing: 1.5px;
+  margin-bottom: .6rem;
+}
+.hud-body .hero-copy h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.25;
+  margin-bottom: 1rem;
+  max-width: none;
+}
+.hero-subtext {
+  color: #8fa3bf;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.btn-hud-glow {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: .9rem 1.8rem;
+  background: #00e5ff;
+  color: #06101a;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(0,229,255,.45);
+}
+.btn-hud-glow:hover {
+  background: #4df0ff;
+  box-shadow: 0 0 28px rgba(0,229,255,.75);
+  transform: translateY(-1px);
+}
+.btn-hud-glow small {
+  font-weight: 500;
+}
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.hud-body .module-card {
+  display: block;
+  text-decoration: none;
+  background: rgba(16,26,40,.85);
+  border: 1px solid rgba(0,229,255,.25);
+  border-left: 3px solid #f5b041;
+  padding: 1.4rem;
+  border-radius: 4px;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.hud-body .module-card:hover {
+  border-color: #00e5ff;
+  transform: translateY(-3px);
+}
+.module-id {
+  display: block;
+  color: #00e5ff;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: .95rem;
+  margin-bottom: .5rem;
+}
+.module-desc {
+  color: #8fa3bf;
+  font-size: .95rem;
+  line-height: 1.45;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .hud-header {
+    padding: 1rem;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .hud-nav {
+    flex-wrap: wrap;
+  }
+  .hud-main {
+    padding: 2rem 1rem;
+  }
+  .hero-console {
+    gap: 2rem;
+  }
+  .hud-body .hero-copy {
+    text-align: center;
+  }
+  .reactor-container {
+    width: 150px;
+    height: 150px;
+  }
+  .outer-ring {
+    width: 150px;
+    height: 150px;
+  }
+  .middle-ring {
+    width: 110px;
+    height: 110px;
+  }
+  .inner-ring {
+    width: 85px;
+    height: 85px;
+  }
+  .reactor-core {
+    width: 62px;
+    height: 62px;
+  }
+}

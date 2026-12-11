@@ -1,6 +1,8 @@
 import { cleanText, isValidEmail } from "../lib/validation.js";
+import { createUserModel } from "../models/userModel.js";
 
-export function createAuthController({ pool, bcrypt, regenerateSession }) {
+export function createAuthController({ userModel, pool, bcrypt, regenerateSession }) {
+  const users = userModel || createUserModel(pool);
   return {
     registerForm: (req, res) => res.render("register", { title: "Create Your Hero Profile", error: null }),
 
@@ -13,9 +15,9 @@ export function createAuthController({ pool, bcrypt, regenerateSession }) {
           return res.render("register", { title: "Create Your Hero Profile", error: "Use an email and a password with at least 8 characters." });
         }
         const passwordHash = await bcrypt.hash(password, 12);
-        const result = await pool.query("INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email", [email, passwordHash]);
+        const user = await users.create(email, passwordHash);
         await regenerateSession(req);
-        req.session.user = { ...result.rows[0], role: "hero" };
+        req.session.user = { ...user, role: "hero" };
         res.redirect("/dashboard");
       } catch (error) {
         if (error.code === "23505") return res.render("register", { title: "Create Your Hero Profile", error: "That email is already registered." });
@@ -28,8 +30,7 @@ export function createAuthController({ pool, bcrypt, regenerateSession }) {
     login: async (req, res, next) => {
       try {
         const email = cleanText(req.body.email, 255).toLowerCase();
-        const result = await pool.query("SELECT id, email, password_hash, role FROM users WHERE email = $1", [email]);
-        const user = result.rows[0];
+        const user = await users.findByEmail(email);
         const password = String(req.body.password || "");
         if (!user || !(await bcrypt.compare(password, user.password_hash))) {
           return res.render("login", { title: "Log In", error: "Email or password was not recognized." });

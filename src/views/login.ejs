@@ -1,4 +1,4 @@
-<%- include("partials/header", { title }) %>
+<%- include("partials/header", { title, pageStyles: ["pages/budget.css"] }) %>
 <section class="page-section narrow-section">
   <p class="eyebrow">JARVIS ACCESS</p><h1>Log in to your Command Center</h1>
   <% if (error) { %><p class="form-error"><%= error %></p><% } %>

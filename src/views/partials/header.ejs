@@ -6,7 +6,10 @@
 
   <title><%= title %> | JARVIS Student Success Hub</title>
 
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/shared.css">
+  <% (pageStyles || []).forEach((stylesheet) => { %>
+    <link rel="stylesheet" href="/css/<%= stylesheet %>">
+  <% }) %>
 </head>
 <body>
   <header class="site-header">

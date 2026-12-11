@@ -1,4 +1,4 @@
-<%- include("../partials/header", { title }) %>
+<%- include("../partials/header", { title, pageStyles: ["pages/budget.css", "pages/hud.css"] }) %>
 <section class="page-section">
   <div class="hud-heading"><div><p class="eyebrow">MISSION: FINANCIAL INDEPENDENCE</p><h1>Budget summary</h1><p class="page-intro">Your monthly plan, translated into a quick read of your money.</p></div><a class="button button-primary" href="/budget/setup">Edit my budget</a></div>
   <% if (!budget.exists) { %>

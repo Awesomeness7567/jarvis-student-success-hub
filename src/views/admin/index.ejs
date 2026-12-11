@@ -1,4 +1,4 @@
-<%- include("../partials/header", { title }) %>
+<%- include("../partials/header", { title, pageStyles: ["pages/budget.css", "pages/hud.css"] }) %>
 <section class="page-section admin-page">
   <div class="hud-heading"><div><p class="eyebrow">AUTHORIZED OPERATIONS</p><h1>Admin Command Center</h1><p class="page-intro">Manage student budgets, workflow status, and the learning content JARVIS delivers.</p></div><a class="button button-secondary dark-button" href="/dashboard">Student dashboard</a></div>
   <div class="budget-grid summary-metrics"><article class="metric-card"><span>Registered users</span><strong><%= users.length %></strong></article><article class="metric-card"><span>Saved budgets</span><strong><%= budgets.length %></strong></article><article class="metric-card"><span>Lessons</span><strong><%= lessons.filter((lesson) => lesson.is_active).length %></strong></article><article class="metric-card"><span>Recent expenses</span><strong><%= recentExpenses.length %></strong></article></div>
