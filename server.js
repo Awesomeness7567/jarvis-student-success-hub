@@ -12,6 +12,8 @@ import { requireAuth, requireRole } from "./src/middleware/auth.js";
 import { BUDGET_STATUS_OPTIONS, ROLE_OPTIONS, cleanText, isValidDate, isValidEmail, parseMoney, parsePositiveInteger } from "./src/lib/validation.js";
 import { createLessonController } from "./src/controllers/lessonController.js";
 import { createAdminController } from "./src/controllers/adminController.js";
+import { createAuthController } from "./src/controllers/authController.js";
+import { loginRateLimit } from "./src/middleware/rateLimit.js";
 
 // Constants
 const __filename = fileURLToPath(import.meta.url);
@@ -73,6 +75,7 @@ const regenerateSession = (req) => new Promise((resolve, reject) => {
 const numericId = (value) => parsePositiveInteger(value);
 const lessonController = createLessonController({ pool });
 const adminController = createAdminController({ pool });
+const authController = createAuthController({ pool, bcrypt, regenerateSession });
 
 const WIZARD_PAGES = [
   { number: 1, key: "earnings", label: "Earnings", kicker: "01 / EARNINGS", title: "Map your incoming funds.", intro: "Start with the money you can reliably use this month.", lesson: "Use take-home amounts when you can. Financial aid and savings transfers count as available resources for this plan.", fields: [
@@ -178,6 +181,7 @@ async function initializeDatabase() {
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       budget_id INTEGER NOT NULL REFERENCES budgets(id) ON DELETE CASCADE,
+      budget_category_id INTEGER,
       category_name VARCHAR(100) NOT NULL,
       description VARCHAR(160) NOT NULL,
       amount NUMERIC(10,2) NOT NULL,
@@ -186,6 +190,16 @@ async function initializeDatabase() {
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       CHECK (amount > 0)
     );
+    ALTER TABLE expenses ADD COLUMN IF NOT EXISTS budget_category_id INTEGER;
+    UPDATE expenses e SET budget_category_id = bc.id
+    FROM budget_categories bc
+    WHERE e.budget_id = bc.budget_id AND e.category_name = bc.name AND e.budget_category_id IS NULL;
+    DO $$ BEGIN
+      ALTER TABLE expenses ADD CONSTRAINT expenses_budget_category_fk
+        FOREIGN KEY (budget_category_id) REFERENCES budget_categories(id) ON DELETE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END $$;
+    CREATE INDEX IF NOT EXISTS expenses_budget_category_idx ON expenses (budget_category_id);
     CREATE TABLE IF NOT EXISTS budget_status_history (
       id SERIAL PRIMARY KEY,
       budget_id INTEGER NOT NULL REFERENCES budgets(id) ON DELETE CASCADE,
@@ -221,47 +235,11 @@ async function initializeDatabase() {
 // Routes
 app.use("/", homeRoutes);
 
-app.get("/register", (req, res) => res.render("register", { title: "Create Your Hero Profile", error: null }));
-
-app.post("/register", async (req, res, next) => {
-  try {
-    const email = cleanText(req.body.email, 255).toLowerCase();
-    const password = String(req.body.password || "");
-    if (!isValidEmail(email) || password.length < 8 || password.length > 128) {
-      return res.render("register", { title: "Create Your Hero Profile", error: "Use an email and a password with at least 8 characters." });
-    }
-    const passwordHash = await bcrypt.hash(password, 12);
-    const result = await pool.query(
-      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
-      [email, passwordHash]
-    );
-    await regenerateSession(req);
-    req.session.user = { ...result.rows[0], role: "hero" };
-    res.redirect("/dashboard");
-  } catch (error) {
-    if (error.code === "23505") return res.render("register", { title: "Create Your Hero Profile", error: "That email is already registered." });
-    next(error);
-  }
-});
-
-app.get("/login", (req, res) => res.render("login", { title: "Log In", error: null }));
-
-app.post("/login", async (req, res, next) => {
-  try {
-    const email = cleanText(req.body.email, 255).toLowerCase();
-    const result = await pool.query("SELECT id, email, password_hash, role FROM users WHERE email = $1", [email]);
-    const user = result.rows[0];
-    const password = String(req.body.password || "");
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.render("login", { title: "Log In", error: "Email or password was not recognized." });
-    }
-    await regenerateSession(req);
-    req.session.user = { id: user.id, email: user.email, role: user.role };
-    res.redirect("/dashboard");
-  } catch (error) { next(error); }
-});
-
-app.post("/logout", (req, res) => req.session.destroy(() => res.redirect("/")));
+app.get("/register", authController.registerForm);
+app.post("/register", authController.register);
+app.get("/login", authController.loginForm);
+app.post("/login", loginRateLimit, authController.login);
+app.post("/logout", authController.logout);
 
 app.get("/dashboard", requireAuth, async (req, res, next) => {
   try {
@@ -276,10 +254,10 @@ async function getBudgetSummary(userId) {
   if (!budgetResult.rows[0]) return { exists: false, income: 0, expenses: 0, savings: 0, remaining: 0, categories: [] };
   const budget = budgetResult.rows[0];
   const categoryResult = await pool.query("SELECT * FROM budget_categories WHERE budget_id = $1 ORDER BY category_type, name", [budget.id]);
-  const actualResult = await pool.query("SELECT category_name, SUM(amount) AS actual_amount FROM expenses WHERE budget_id = $1 GROUP BY category_name", [budget.id]);
+  const actualResult = await pool.query("SELECT budget_category_id, SUM(amount) AS actual_amount FROM expenses WHERE budget_id = $1 GROUP BY budget_category_id", [budget.id]);
   const expenseResult = await pool.query("SELECT * FROM expenses WHERE budget_id = $1 AND user_id = $2 ORDER BY spent_at DESC, created_at DESC", [budget.id, userId]);
-  const actuals = Object.fromEntries(actualResult.rows.map((row) => [row.category_name, money(row.actual_amount)]));
-  const categories = categoryResult.rows.map((category) => ({ ...category, actual_amount: actuals[category.name] || money(category.actual_amount) }));
+  const actuals = Object.fromEntries(actualResult.rows.map((row) => [row.budget_category_id, money(row.actual_amount)]));
+  const categories = categoryResult.rows.map((category) => ({ ...category, actual_amount: actuals[category.id] || money(category.actual_amount) }));
   const income = categories.filter((c) => c.category_type === "income").reduce((sum, c) => sum + money(c.planned_amount), 0);
   const expenses = categories.filter((c) => ["fixed_expense", "flexible_expense"].includes(c.category_type)).reduce((sum, c) => sum + money(c.planned_amount), 0);
   const savings = categories.filter((c) => c.category_type === "savings").reduce((sum, c) => sum + money(c.planned_amount), 0);
@@ -403,13 +381,13 @@ app.post("/budget/expenses", requireAuth, async (req, res, next) => {
     const budgetResult = await pool.query("SELECT id FROM budgets WHERE user_id = $1 ORDER BY budget_month DESC LIMIT 1", [req.session.user.id]);
     const budgetId = budgetResult.rows[0]?.id;
     const description = cleanText(req.body.description, 160);
-    const categoryName = cleanText(req.body.categoryName, 100);
+    const categoryId = parsePositiveInteger(req.body.categoryId);
     const amount = parseMoney(req.body.amount, { required: true, allowZero: false });
     const spentAt = isValidDate(req.body.spentAt) ? req.body.spentAt : null;
-    if (!budgetId || !description || !categoryName || amount === null || !spentAt) return res.status(400).render("error", { title: "Invalid expense", message: "Enter a category, description, valid date, and amount greater than zero." });
-    const validCategory = await pool.query("SELECT 1 FROM budget_categories WHERE budget_id = $1 AND name = $2", [budgetId, categoryName]);
+    if (!budgetId || !description || !categoryId || amount === null || !spentAt) return res.status(400).render("error", { title: "Invalid expense", message: "Enter a category, description, valid date, and amount greater than zero." });
+    const validCategory = await pool.query("SELECT id, name FROM budget_categories WHERE id = $1 AND budget_id = $2", [categoryId, budgetId]);
     if (!validCategory.rows[0]) return res.status(400).render("error", { title: "Invalid expense category", message: "Choose a category from this budget." });
-    await pool.query("INSERT INTO expenses (user_id, budget_id, category_name, description, amount, spent_at) VALUES ($1, $2, $3, $4, $5, $6)", [req.session.user.id, budgetId, categoryName, description, amount, spentAt]);
+    await pool.query("INSERT INTO expenses (user_id, budget_id, budget_category_id, category_name, description, amount, spent_at) VALUES ($1, $2, $3, $4, $5, $6, $7)", [req.session.user.id, budgetId, categoryId, validCategory.rows[0].name, description, amount, spentAt]);
     res.redirect("/budget");
   } catch (error) { next(error); }
 });
@@ -464,6 +442,13 @@ app.get("/health/db", async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+app.use((req, res) => {
+  res.status(404).render("error", {
+    title: "Page not found",
+    message: "That mission route does not exist.",
+  });
 });
 
 // Error handler

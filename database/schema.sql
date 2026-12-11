@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS expenses (
   id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   budget_id INTEGER NOT NULL REFERENCES budgets(id) ON DELETE CASCADE,
+  budget_category_id INTEGER,
   category_name VARCHAR(100) NOT NULL,
   description VARCHAR(160) NOT NULL,
   amount NUMERIC(10,2) NOT NULL,
@@ -71,6 +72,20 @@ CREATE TABLE IF NOT EXISTS expenses (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CHECK (amount > 0)
 );
+
+ALTER TABLE expenses ADD COLUMN IF NOT EXISTS budget_category_id INTEGER;
+UPDATE expenses e
+SET budget_category_id = bc.id
+FROM budget_categories bc
+WHERE e.budget_id = bc.budget_id
+  AND e.category_name = bc.name
+  AND e.budget_category_id IS NULL;
+DO $$ BEGIN
+  ALTER TABLE expenses ADD CONSTRAINT expenses_budget_category_fk
+    FOREIGN KEY (budget_category_id) REFERENCES budget_categories(id) ON DELETE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+CREATE INDEX IF NOT EXISTS expenses_budget_category_idx ON expenses (budget_category_id);
 
 CREATE TABLE IF NOT EXISTS budget_status_history (
   id SERIAL PRIMARY KEY,
