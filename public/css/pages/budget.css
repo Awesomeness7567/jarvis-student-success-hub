@@ -133,11 +133,13 @@
   color: var(--text);
 }
 .dark-button {
-  border-color: var(--navy);
-  color: var(--navy);
+  background: var(--navy);
+  border-color: var(--line);
+  color: white;
 }
 .dark-button:hover {
-  background: var(--navy);
+  background: #0d2035;
+  border-color: var(--blue);
   color: white;
 }
 table {
@@ -565,8 +567,9 @@ th {
   resize: vertical;
 }
 .dark-button {
+  background: var(--navy);
   border-color: var(--line);
-  color: var(--text);
+  color: white;
 }
 .section-heading {
   display: flex;
