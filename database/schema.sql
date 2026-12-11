@@ -41,6 +41,12 @@ CREATE TABLE IF NOT EXISTS savings_goals (
   CHECK (current_amount >= 0)
 );
 
+CREATE TABLE IF NOT EXISTS user_sessions (
+  sid VARCHAR(255) PRIMARY KEY,
+  sess JSONB NOT NULL,
+  expire TIMESTAMP NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS lessons (
   id SERIAL PRIMARY KEY,
   lesson_key VARCHAR(50) NOT NULL UNIQUE,
