@@ -21,7 +21,7 @@
           <a href="/budget">Budget Intel</a>
           <a href="/learn">Briefings</a>
           <% if (currentUser.role === "admin" || currentUser.role === "advisor") { %><a href="/admin">Admin</a><% } %>
-          <form class="nav-form" action="/logout" method="POST"><button type="submit">Log Out</button></form>
+          <form class="nav-form" action="/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Log Out</button></form>
         <% } else { %>
           <a class="nav-login" href="/login">[ Log In ]</a>
           <a class="nav-start" href="/register">[ Start HUD ]</a>

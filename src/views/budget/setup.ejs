@@ -12,6 +12,7 @@
       <p class="panel-intro"><%= page.intro %></p>
       <% if (error) { %><p class="form-error"><%= error %></p><% } %>
       <form action="/budget/setup" method="POST" class="wizard-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input type="hidden" name="step" value="<%= step %>">
         <div class="budget-input-grid">
           <% page.fields.forEach(([key, label]) => { %>

@@ -3,6 +3,7 @@
   <p class="eyebrow">JARVIS ACCESS</p><h1>Log in to your Command Center</h1>
   <% if (error) { %><p class="form-error"><%= error %></p><% } %>
   <form class="form-card" action="/login" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <label>Email<input type="email" name="email" required autocomplete="email"></label>
     <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
     <button class="button button-primary" type="submit">Enter Command Center</button>

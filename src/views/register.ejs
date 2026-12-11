@@ -3,6 +3,7 @@
   <p class="eyebrow">HERO PROFILE</p><h1>Assemble your profile</h1>
   <% if (error) { %><p class="form-error"><%= error %></p><% } %>
   <form class="form-card" action="/register" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <label>Email<input type="email" name="email" required autocomplete="email"></label>
     <label>Password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
     <button class="button button-primary" type="submit">Create Hero Profile</button>
