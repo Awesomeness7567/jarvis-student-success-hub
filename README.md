@@ -5,7 +5,7 @@ JARVIS is a server-side rendered budgeting and financial-literacy application fo
 ## Submission links
 
 - GitHub repository: `https://github.com/Awesomeness7567/jarvis-student-success-hub`
-- Live Render deployment: **ADD YOUR LIVE RENDER URL BEFORE SUBMISSION**
+- Live Render deployment: https://jarvis-student-success-hub.onrender.com
 
 ## Technology stack
 
@@ -29,9 +29,9 @@ Use the course-provided shared test password for each test account. Do not publi
 
 | Role | Test email |
 | --- | --- |
-| Hero | **ADD HERO TEST EMAIL** |
-| Advisor | **ADD ADVISOR TEST EMAIL** |
-| Admin | **ADD ADMIN TEST EMAIL** |
+| Hero | hero.test@jarvis-student-success-hub.onrender.com |
+| Advisor | advisor.test@jarvis-student-success-hub.onrender.com |
+| Admin | admin.test@jarvis-student-success-hub.onrender.com |
 
 ## Database schema
 
@@ -52,6 +52,8 @@ The application creates its tables and seeds the nine starter lessons on startup
 - `SESSION_SECRET`: long random secret; required in production.
 - `NODE_ENV`: set to `production` on Render.
 - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: optional local/production bootstrap credentials for the first admin account.
+
+Render should define `ADMIN_EMAIL` and `ADMIN_PASSWORD` as secret environment variables when the production admin account is created. Use that admin account to promote the advisor test account after registration.
 
 ## Testing
 
@@ -80,10 +82,12 @@ Manual end-to-end checklist:
 - Production requires `SESSION_SECRET` and secure cookies.
 - User input is trimmed, length-limited, validated, and escaped through EJS output tags.
 - Authorization is enforced on protected routes and resource mutations.
+- Login attempts are rate-limited per IP and email combination.
 - Errors shown to users do not expose database or stack-trace details.
 
 ## Known limitations and submission reminders
 
 - Replace the ERD overview with a pgAdmin-generated ERD before submitting.
-- Replace the test-account placeholders and live Render URL above before submitting.
-- Ensure the GitHub repository contains at least 15 substantial commits, as required by the course rubric.
+- Confirm that the three test accounts exist in the production database before submitting.
+- Ensure the GitHub repository contains at least 20 substantial commits for the project submission.
+- Run the database migration on the deployed database after adding the `budget_category_id` expense relationship.
